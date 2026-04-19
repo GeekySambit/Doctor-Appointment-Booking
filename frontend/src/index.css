@@ -1,0 +1,103 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --green: #4a7c59;
+  --green-dark: #2d5a3d;
+  --green-mid: #6b9e7a;
+  --green-light: #e8f5e9;
+  --green-pale: #f1f8f2;
+  --cream: #faf8f4;
+  --white: #ffffff;
+  --accent: #c8a84b;
+  --accent-dark: #2d5a3d;
+  --navy: #1a2e1e;
+  --slate: #3d5a45;
+  --muted: #6b8070;
+  --border: #d4e8d8;
+  --bg: #faf8f4;
+  --shadow: 0 4px 24px rgba(45,90,61,0.10);
+  --shadow-lg: 0 8px 40px rgba(45,90,61,0.16);
+  --danger: #ef4444;
+  --success: #22c55e;
+
+  /* Responsive spacing */
+  --px: clamp(16px, 4vw, 64px);
+  --py: clamp(32px, 6vw, 72px);
+  --section-px: clamp(16px, 5vw, 64px);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--navy);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: 'DM Sans', sans-serif; }
+img { max-width: 100%; display: block; }
+
+input, textarea, select {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--px);
+}
+
+/* Page entrance animation */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter {
+  animation: fadeSlideIn 0.45s ease both;
+}
+
+/* ── Global responsive helpers ── */
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 600px) {
+  .responsive-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* Button hover base */
+.btn-primary {
+  padding: 12px 28px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s, transform 0.18s;
+}
+.btn-primary:hover {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--green-mid); border-radius: 99px; }
+
+/* ── Global mobile overflow guard ── */
+@media (max-width: 480px) {
+  body { font-size: 14px; }
+  h1 { font-size: clamp(22px, 6vw, 40px) !important; }
+  h2 { font-size: clamp(20px, 5vw, 32px) !important; }
+}

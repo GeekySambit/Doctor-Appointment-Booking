@@ -11,7 +11,7 @@ export const AppProvider = ({ children }) => {
   const [doctorData, setDoctorData]   = useState(null);
   const [doctors, setDoctors]         = useState([]);
 
-  const backendUrl = '/api';
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
   // On first load: if adminToken exists in localStorage, wipe any user/doctor sessions
   // This prevents the conflict where admin login page shows user nav

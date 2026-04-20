@@ -8,7 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const { adminLogin, adminToken } = useApp();
+  const { adminLogin, adminToken, backendUrl } = useApp();
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -21,7 +21,7 @@ const AdminLogin = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await axios.post('/api/auth/admin-login', form);
+      const { data } = await axios.post(`${backendUrl}/auth/admin-login`, form);
       if (data.success) {
         adminLogin(data.token);
         toast.success('Welcome back, Admin!');

@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 
 const DoctorLogin = () => {
   const navigate = useNavigate();
-  const { doctorLogin } = useApp();
+  const { doctorLogin, backendUrl } = useApp();
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -15,7 +15,7 @@ const DoctorLogin = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const { data } = await axios.post('/api/doctors/login', form);
+      const { data } = await axios.post(`${backendUrl}/doctors/login`, form);
       if (data.success) {
         doctorLogin(data.token, data.doctor);
         toast.success(`Welcome Dr. ${data.doctor.name}! 👨‍⚕️`);

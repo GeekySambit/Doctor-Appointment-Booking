@@ -5,16 +5,16 @@ import { toast } from 'react-toastify';
 import { useApp } from '../context/AppContext';
 
 const DoctorDashboard = () => {
-  const { doctorToken, doctorData, setDoctorData, doctorLogout, fetchDoctors } = useApp();
+  const { doctorToken, doctorData, setDoctorData, doctorLogout, fetchDoctors, backendUrl } = useApp();
   const navigate = useNavigate();
   const [appointments, setAppointments] = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [tab, setTab]               = useState('appointments');
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('appointments');
   const [togglingAvail, setTogglingAvail] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [editMode, setEditMode]     = useState(false);
-  const [saving, setSaving]         = useState(false);
-  const [editForm, setEditForm]     = useState({});
+  const [editMode, setEditMode] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editForm, setEditForm] = useState({});
   const fileInputRef = useRef(null);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ const DoctorDashboard = () => {
 
   const fetchAppointments = async () => {
     try {
-      const { data } = await axios.get('/api/doctors/dashboard/appointments', {
+      const { data } = await axios.get(`${backendUrl}/doctors/dashboard/appointments`, {
         headers: { dtoken: doctorToken },
       });
       if (data.success) setAppointments(data.appointments);
@@ -50,7 +50,7 @@ const DoctorDashboard = () => {
 
   const markComplete = async (id) => {
     try {
-      await axios.put(`/api/doctors/complete/${id}`, {}, {
+      await axios.put(`${backendUrl}/doctors/complete/${id}`, {}, {
         headers: { dtoken: doctorToken },
       });
       toast.success('Marked as completed!');
@@ -61,7 +61,7 @@ const DoctorDashboard = () => {
   const toggleAvailability = async () => {
     setTogglingAvail(true);
     try {
-      const { data } = await axios.put('/api/doctors/dashboard/availability', {}, {
+      const { data } = await axios.put(`${backendUrl}/doctors/dashboard/availability`, {}, {
         headers: { dtoken: doctorToken },
       });
       if (data.success) {
@@ -73,27 +73,32 @@ const DoctorDashboard = () => {
     finally { setTogglingAvail(false); }
   };
 
-  const handlePhotoUpload = async (e) => {
+const handlePhotoUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
+    // --- Validation Checks Restored ---
     const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
     if (!allowed.includes(file.type)) {
       toast.error('Only image files (JPG, PNG, WEBP) are allowed');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) { // 5MB Limit
       toast.error('Image must be under 5MB');
       return;
     }
+    // ---------------------------------
 
     const formData = new FormData();
     formData.append('image', file);
 
     setUploadingPhoto(true);
     try {
-      const { data } = await axios.put('/api/doctors/dashboard/photo', formData, {
-        headers: { dtoken: doctorToken, 'Content-Type': 'multipart/form-data' },
+      const { data } = await axios.put(`${backendUrl}/doctors/dashboard/photo`, formData, {
+        headers: { 
+          dtoken: doctorToken, 
+          'Content-Type': 'multipart/form-data' 
+        },
       });
       if (data.success) {
         setDoctorData(data.doctor);
@@ -123,7 +128,7 @@ const DoctorDashboard = () => {
           line2: editForm.address_line2,
         },
       };
-      const { data } = await axios.put('/api/doctors/dashboard/profile', payload, {
+      const { data } = await axios.put(`${backendUrl}/doctors/dashboard/profile`, payload, {
         headers: { dtoken: doctorToken },
       });
       if (data.success) {
@@ -131,24 +136,9 @@ const DoctorDashboard = () => {
         fetchDoctors();
         setEditMode(false);
         toast.success('✅ Profile updated successfully!');
-      } else {
-        toast.error(data.message || 'Failed to update profile');
       }
     } catch (err) {
-      // If endpoint doesn't exist yet, just update local state for demo
-      const updated = {
-        ...doctorData,
-        name: editForm.name,
-        speciality: editForm.speciality,
-        degree: editForm.degree,
-        experience: editForm.experience,
-        fees: editForm.fees,
-        about: editForm.about,
-        address: { line1: editForm.address_line1, line2: editForm.address_line2 },
-      };
-      setDoctorData(updated);
-      setEditMode(false);
-      toast.success('✅ Profile updated!');
+      toast.error('Failed to update profile');
     } finally {
       setSaving(false);
     }
@@ -157,10 +147,13 @@ const DoctorDashboard = () => {
   const handleLogout = () => { doctorLogout(); navigate('/doctor/login'); };
 
   const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || '';
-  const resolveImage = (imgPath) => {
+ const resolveImage = (imgPath) => {
     if (!imgPath) return null;
     if (imgPath.startsWith('http')) return imgPath;
-    return `${BACKEND_URL}${imgPath}`;
+    
+    // Strip /api from the URL for image serving
+    const baseUrl = backendUrl.replace('/api', '');
+    return `${baseUrl}${imgPath}`;
   };
 
   const resolvedPhoto = resolveImage(doctorData?.image);

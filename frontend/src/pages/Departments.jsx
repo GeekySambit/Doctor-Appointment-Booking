@@ -87,7 +87,7 @@ const Departments = () => {
             placeholder="🔍 Search departments or specialties..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={{ background:'#fff', color:'#1a2e1e' }}
+            style={{ background:#fff, color:'#1a2e1e' }}
           />
         </div>
       </section>

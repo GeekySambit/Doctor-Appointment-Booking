@@ -30,13 +30,36 @@ const Register = () => {
     setLoading(true);
     try {
       const fd = new FormData();
-      Object.entries(form).forEach(([k,v]) => fd.append(k,v));
-      if (profileImage) fd.append('image', profileImage);
-      const { data } = await axios.post(`${backendUrl}/auth/register`, fd, { headers:{ 'Content-Type':'multipart/form-data' } });
-      if (data.success) { login(data.token, data.user); toast.success('Account created! 🎉'); navigate('/'); }
-      else toast.error(data.message);
-    } catch(err) { toast.error(err.response?.data?.message || 'Registration failed'); }
-    finally { setLoading(false); }
+      
+      // Explicitly append fields to ensure all form data is captured for the backend
+      fd.append('name', form.name);
+      fd.append('email', form.email);
+      fd.append('password', form.password);
+      fd.append('phone', form.phone);
+      fd.append('gender', form.gender);
+      fd.append('dob', form.dob);
+      fd.append('address', form.address);
+      
+      if (profileImage) {
+        fd.append('image', profileImage);
+      }
+
+      const { data } = await axios.post(`${backendUrl}/auth/register`, fd, { 
+        headers: { 'Content-Type': 'multipart/form-data' } 
+      });
+
+      if (data.success) {
+        login(data.token, data.user);
+        toast.success('Account created! 🎉');
+        navigate('/');
+      } else {
+        toast.error(data.message);
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Registration failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const inp = { width:'100%', padding:'12px 0', border:'none', borderBottom:'2px solid #e2e8f0', fontSize:'14px', outline:'none', transition:'border-color .2s', background:'transparent', boxSizing:'border-box' };
@@ -53,7 +76,6 @@ const Register = () => {
           <p style={{ color:'#64748b', fontSize:'14px' }}>Fill in your details to register</p>
         </div>
 
-        {/* Optional profile photo */}
         <div style={{ textAlign:'center', marginBottom:'28px' }}>
           <div onClick={() => fileInputRef.current.click()} style={{ width:'90px', height:'90px', borderRadius:'50%', margin:'0 auto 10px', background:imagePreview?'none':'linear-gradient(135deg,#e8f5e9,#c8e6c9)', border:'3px dashed #4a7c59', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', overflow:'hidden' }} title="Upload profile photo (optional)">
             {imagePreview ? <img src={imagePreview} alt="Preview" style={{ width:'100%',height:'100%',objectFit:'cover' }}/> : <span style={{ fontSize:'28px' }}>👤</span>}
@@ -104,4 +126,5 @@ const Register = () => {
     </div>
   );
 };
+
 export default Register;

@@ -11,10 +11,10 @@ export const AppProvider = ({ children }) => {
   const [doctorData, setDoctorData]   = useState(null);
   const [doctors, setDoctors]         = useState([]);
 
+  // This will be "https://doctor-appointment-booking-backend-qrtc.onrender.com/api"
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-  // On first load: if adminToken exists in localStorage, wipe any user/doctor sessions
-  // This prevents the conflict where admin login page shows user nav
+  // On first load: if adminToken exists, wipe user/doctor sessions to prevent UI conflicts
   useEffect(() => {
     const storedAdminToken = localStorage.getItem('adminToken');
     if (storedAdminToken) {
@@ -29,6 +29,7 @@ export const AppProvider = ({ children }) => {
 
   const fetchDoctors = async () => {
     try {
+      // Resolves to: ...onrender.com/api/doctors
       const { data } = await axios.get(`${backendUrl}/doctors`);
       if (data.success) setDoctors(data.doctors);
     } catch (err) {
@@ -39,6 +40,7 @@ export const AppProvider = ({ children }) => {
   const fetchProfile = async () => {
     if (!token) return;
     try {
+      // Resolves to: ...onrender.com/api/auth/profile
       const { data } = await axios.get(`${backendUrl}/auth/profile`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -51,6 +53,7 @@ export const AppProvider = ({ children }) => {
   const fetchDoctorProfile = async () => {
     if (!doctorToken) return;
     try {
+      // Resolves to: ...onrender.com/api/doctors/dashboard/profile
       const { data } = await axios.get(`${backendUrl}/doctors/dashboard/profile`, {
         headers: { dtoken: doctorToken },
       });
@@ -61,7 +64,6 @@ export const AppProvider = ({ children }) => {
   };
 
   const login = (t, u) => {
-    // Clear any admin/doctor session when user logs in
     setAdminToken('');
     setDoctorToken('');
     setDoctorData(null);
@@ -79,7 +81,6 @@ export const AppProvider = ({ children }) => {
     localStorage.removeItem('token');
   };
 
-  // When admin logs in: wipe ALL other sessions to prevent conflicts
   const adminLogin = (t) => {
     setAdminToken(t);
     localStorage.setItem('adminToken', t);
@@ -99,7 +100,6 @@ export const AppProvider = ({ children }) => {
   };
 
   const doctorLogin = (t, d) => {
-    // Clear user/admin session when doctor logs in
     setAdminToken('');
     setToken('');
     setUser(null);
@@ -117,13 +117,22 @@ export const AppProvider = ({ children }) => {
     localStorage.removeItem('doctorToken');
   };
 
-  useEffect(() => { fetchDoctors(); }, []);
-  useEffect(() => { if (token) fetchProfile(); }, [token]);
-  useEffect(() => { if (doctorToken) fetchDoctorProfile(); }, [doctorToken]);
+  // Run on mount and whenever backendUrl or tokens change
+  useEffect(() => { 
+    fetchDoctors(); 
+  }, [backendUrl]); 
+
+  useEffect(() => { 
+    if (token) fetchProfile(); 
+  }, [token, backendUrl]);
+
+  useEffect(() => { 
+    if (doctorToken) fetchDoctorProfile(); 
+  }, [doctorToken, backendUrl]);
 
   return (
     <AppContext.Provider value={{
-      user, token, adminToken,
+      user, token, setToken, adminToken,
       doctorToken, doctorData, setDoctorData,
       doctors, backendUrl,
       login, logout, adminLogin, adminLogout,

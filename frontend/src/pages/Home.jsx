@@ -77,12 +77,24 @@ const Home = () => {
     return () => { clearTimeout(t); document.removeEventListener('mousedown', handleClick); };
   }, []);
 
-  const filteredDepts = departments.filter(d => d.name.toLowerCase().includes(deptSearch.toLowerCase()));
-  const filteredDocs = doctors.filter(d =>
-    d.name.toLowerCase().includes(docSearch.toLowerCase()) ||
-    d.speciality.toLowerCase().includes(docSearch.toLowerCase())
+
+  const filteredDepts = departments.filter(d => 
+    d.name.toLowerCase().includes(deptSearch.toLowerCase())
   );
 
+  const filteredDocs = doctors.filter(d =>
+    // Added optional chaining (?.) and case-insensitive matching
+    d.name?.toLowerCase().includes(docSearch.toLowerCase()) ||
+    d.speciality?.toLowerCase().includes(docSearch.toLowerCase())
+  );
+
+  // Example for the Doctor search results click handler
+  const handleDocClick = (id) => {
+    navigate(`/doctors/${id}`);
+    setShowDocDropdown(false);
+    setDocSearch('');
+  };
+  
   return (
     <div className="page-enter">
       <style>{`

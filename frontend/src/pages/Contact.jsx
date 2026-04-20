@@ -10,13 +10,22 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Basic validation
+    if (!form.name || !form.email || !form.message) {
+      toast.warn("Please fill in all required fields.");
+      return;
+    }
+
     setLoading(true);
     try {
+      // Correctly targets your Render backend: ...onrender.com/api/contact
       const { data } = await axios.post(`${backendUrl}/contact`, {
         name: form.name,
         email: form.email,
         message: `[Subject: ${form.subject}] ${form.message}`,
       });
+
       if (data.success) {
         toast.success('Message sent successfully! We will get back to you soon.');
         setForm({ name:'', email:'', subject:'', message:'' });
@@ -24,9 +33,11 @@ const Contact = () => {
         toast.error(data.message || 'Failed to send message');
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to send message. Please try again.');
+      // Captures the specific error from your server if it fails
+      toast.error(err.response?.data?.message || 'Failed to send message. Please try again later.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (

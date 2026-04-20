@@ -92,18 +92,8 @@ const CancelModal = ({ apt, onClose, onSubmit }) => {
 
 /* ── Route Map Modal ── */
 const RouteMapModal = ({ apt, onClose, userAddress }) => {
-  // Genx Clinic: Newtown, Kolkata, West Bengal
   const clinicName = 'Genx Nursing Home, Newtown, Kolkata';
-  const clinicLat = 22.5958;
-  const clinicLng = 88.4803;
-
-  // Build Google Maps embed with directions
-  // Origin: user address (or Kolkata default), Destination: Newtown Kolkata
-  const origin = encodeURIComponent(userAddress || 'Kolkata, West Bengal');
   const destination = encodeURIComponent('Newtown, Kolkata, West Bengal, India');
-  const mapSrc = `https://www.google.com/maps/embed/v1/directions?key=AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg&origin=${origin}&destination=${destination}&mode=driving`;
-
-  // Fallback: show static map with marker at Newtown
   const staticMapSrc = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3683.7!2d88.4803!3d22.5958!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f89f7a12345678%3A0xabcdef123456789!2sNewtown%2C+Kolkata%2C+West+Bengal!5e0!3m2!1sen!2sin!4v1700000000000`;
 
   return (
@@ -117,7 +107,6 @@ const RouteMapModal = ({ apt, onClose, userAddress }) => {
         width:'min(680px,95vw)',maxHeight:'90vh',overflow:'hidden',
         boxShadow:'0 32px 80px rgba(0,0,0,.3)',display:'flex',flexDirection:'column',
       }}>
-        {/* Header */}
         <div style={{
           padding:'20px 24px',borderBottom:'1px solid #e2e8f0',
           display:'flex',justifyContent:'space-between',alignItems:'center',
@@ -135,7 +124,6 @@ const RouteMapModal = ({ apt, onClose, userAddress }) => {
           }}>×</button>
         </div>
 
-        {/* Appointment info strip */}
         <div style={{
           padding:'12px 24px',background:'#f0fdf4',
           borderBottom:'1px solid #d4e8d8',
@@ -155,7 +143,6 @@ const RouteMapModal = ({ apt, onClose, userAddress }) => {
           </div>
         </div>
 
-        {/* Map */}
         <div style={{flex:1,minHeight:'300px',position:'relative'}}>
           <iframe
             title="Route to Genx Nursing Home"
@@ -169,7 +156,6 @@ const RouteMapModal = ({ apt, onClose, userAddress }) => {
           />
         </div>
 
-        {/* Footer */}
         <div style={{
           padding:'14px 24px',borderTop:'1px solid #e2e8f0',
           display:'flex',gap:'12px',justifyContent:'space-between',alignItems:'center',
@@ -204,6 +190,14 @@ const MyAppointments = () => {
   const [selectedApt, setSelectedApt] = useState(null);
   const [mapApt, setMapApt] = useState(null);
   const [processing, setProcessing] = useState(null);
+
+  /* ─── ADDED: Image Resolver ─── */
+  const resolveImage = (imgPath) => {
+    if (!imgPath) return null;
+    if (imgPath.startsWith('http')) return imgPath;
+    const baseUrl = backendUrl ? backendUrl.replace('/api', '') : '';
+    return `${baseUrl}${imgPath}`;
+  };
 
   const fetchAppointments = async () => {
     try {
@@ -358,7 +352,12 @@ const MyAppointments = () => {
                   overflow:'hidden', flexShrink:0,
                 }}>
                   {apt.docData?.image
-                    ? <img src={apt.docData.image?.startsWith('http') ? apt.docData.image : `${import.meta.env.VITE_BACKEND_URL || ''}${apt.docData.image}`} alt={apt.docData.name} style={{ width:'100%', height:'100%', objectFit:'cover' }}/>
+                    ? <img 
+                        src={resolveImage(apt.docData.image)} 
+                        alt={apt.docData.name} 
+                        style={{ width:'100%', height:'100%', objectFit:'cover' }}
+                        onError={(e) => { e.target.src = 'https://via.placeholder.com/100?text=Doctor'; }}
+                      />
                     : <span style={{ fontSize:'36px' }}>👨‍⚕️</span>}
                 </div>
 
@@ -390,7 +389,6 @@ const MyAppointments = () => {
                     ))}
                   </div>
 
-                  {/* Cancel request status message */}
                   {apt.cancelRequest?.status === 'pending' && (
                     <div style={{
                       marginTop:'12px', padding:'8px 14px', borderRadius:'8px',
@@ -411,9 +409,7 @@ const MyAppointments = () => {
                     </div>
                   )}
 
-                  {/* Action buttons row */}
                   <div style={{ display:'flex', gap:'10px', flexWrap:'wrap', marginTop:'14px', alignItems:'center' }}>
-                    {/* Map route button — show for all booked (upcoming) appointments */}
                     {upcoming && (
                       <button
                         onClick={() => setMapApt(apt)}

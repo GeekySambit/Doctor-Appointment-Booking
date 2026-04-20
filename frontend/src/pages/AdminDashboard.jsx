@@ -28,12 +28,17 @@ const G = {
   success:    '#22c55e',
 };
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || '';
+// Ensure this matches your VITE variable
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || ''; 
+
 const imgUrl = (src) => {
   if (!src) return null;
   if (src.startsWith('http')) return src;
-  // Use VITE_BACKEND_URL if set (production), otherwise rely on Vite's /uploads proxy (dev)
-  return `${BACKEND_URL}${src}`;
+  
+  // If your BACKEND_URL ends with /api, we need to remove /api for image serving 
+  // because images are usually served from the root /uploads folder
+  const base = BACKEND_URL.replace('/api', '');
+  return `${base}${src}`;
 };
 
 /* ─── Confirm Modal ─── */
@@ -194,7 +199,8 @@ const UserCard = ({ user: u, onDelete }) => {
    MAIN COMPONENT
 ═══════════════════════════════════════════ */
 const AdminDashboard = () => {
-  const { adminToken, adminLogout } = useApp();
+  // Add backendUrl here
+  const { adminToken, adminLogout, backendUrl } = useApp(); 
   const navigate = useNavigate();
 
   /* ── Responsive state ── */
@@ -245,50 +251,56 @@ const AdminDashboard = () => {
     else if (tab==='dashboard')        fetchDashboard();
   }, [tab]);
 
-  const fetchDashboard = async () => {
+const fetchDashboard = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/admin/dashboard', { headers:H });
+      // Updated path
+      const { data } = await axios.get(`${backendUrl}/admin/dashboard`, { headers:H });
       if (data.success) { setStats(data.stats); setLatestApts(data.latestAppointments||[]); }
     } catch { toast.error('Failed to load dashboard'); }
     finally { setLoading(false); }
   };
+
   const fetchDoctors = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/admin/doctors', { headers:H });
+      const { data } = await axios.get(`${backendUrl}/admin/doctors`, { headers:H });
       if (data.success) setDoctors(data.doctors);
     } catch { toast.error('Failed to load doctors'); }
     finally { setLoading(false); }
   };
+
   const fetchAppointments = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/admin/appointments', { headers:H });
+      const { data } = await axios.get(`${backendUrl}/admin/appointments`, { headers:H });
       if (data.success) setAppointments(data.appointments);
     } catch { toast.error('Failed to load appointments'); }
     finally { setLoading(false); }
   };
+
   const fetchCancelRequests = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/admin/cancel-requests', { headers:H });
+      const { data } = await axios.get(`${backendUrl}/admin/cancel-requests`, { headers:H });
       if (data.success) setCancelRequests(data.requests);
     } catch { toast.error('Failed to load cancel requests'); }
     finally { setLoading(false); }
   };
+
   const fetchUsers = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/admin/users', { headers:H });
+      const { data } = await axios.get(`${backendUrl}/admin/users`, { headers:H });
       if (data.success) setUsers(data.users);
     } catch { toast.error('Failed to load users'); }
     finally { setLoading(false); }
   };
+
   const fetchContacts = async () => {
     setLoading(true);
     try {
-      const { data } = await axios.get('/api/contact', { headers:H });
+      const { data } = await axios.get(`${backendUrl}/contact`, { headers:H });
       if (data.success) setContacts(data.messages);
     } catch { toast.error('Failed to load messages'); }
     finally { setLoading(false); }
@@ -296,20 +308,18 @@ const AdminDashboard = () => {
 
   const toggleAvailability = async (id) => {
     try {
-      await axios.put(`/api/admin/doctors/${id}/availability`, {}, { headers:H });
+      await axios.put(`${backendUrl}/admin/doctors/${id}/availability`, {}, { headers:H });
       toast.success('Availability updated!');
       fetchDoctors();
     } catch { toast.error('Failed to update'); }
   };
-
-  const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
 
   const deleteDoctor = (id) => askDelete(
     'This will permanently remove the doctor account and cancel all their pending appointments.',
     async () => {
       setConfirm(null);
       try {
-        await axios.delete(`/api/admin/doctors/${id}`, { headers:H });
+        await axios.delete(`${backendUrl}/admin/doctors/${id}`, { headers:H });
         toast.success('Doctor removed'); fetchDoctors();
       } catch { toast.error('Failed to delete doctor'); }
     }
@@ -320,7 +330,7 @@ const AdminDashboard = () => {
     async () => {
       setConfirm(null);
       try {
-        await axios.delete(`/api/admin/users/${id}`, { headers:H });
+        await axios.delete(`${backendUrl}/admin/users/${id}`, { headers:H });
         toast.success('User removed'); fetchUsers();
       } catch { toast.error('Failed to delete user'); }
     }
@@ -331,7 +341,7 @@ const AdminDashboard = () => {
     async () => {
       setConfirm(null);
       try {
-        await axios.put(`/api/admin/appointments/${id}/cancel`, {}, { headers:H });
+        await axios.put(`${backendUrl}/admin/appointments/${id}/cancel`, {}, { headers:H });
         toast.success('Appointment cancelled'); fetchAppointments();
       } catch { toast.error('Failed to cancel'); }
     }
@@ -339,7 +349,7 @@ const AdminDashboard = () => {
 
   const approveCancelRequest = async (id) => {
     try {
-      await axios.put(`/api/admin/cancel-requests/${id}/approve`, {}, { headers:H });
+      await axios.put(`${backendUrl}/admin/cancel-requests/${id}/approve`, {}, { headers:H });
       toast.success('✅ Cancel request approved');
       fetchCancelRequests(); fetchDashboard();
     } catch { toast.error('Failed to approve'); }
@@ -347,7 +357,7 @@ const AdminDashboard = () => {
 
   const rejectCancelRequest = async (id) => {
     try {
-      await axios.put(`/api/admin/cancel-requests/${id}/reject`, {}, { headers:H });
+      await axios.put(`${backendUrl}/admin/cancel-requests/${id}/reject`, {}, { headers:H });
       toast.success('❌ Cancel request rejected');
       fetchCancelRequests(); fetchDashboard();
     } catch { toast.error('Failed to reject'); }
@@ -361,7 +371,7 @@ const AdminDashboard = () => {
       Object.entries(addDocForm).forEach(([k,v]) => { if(k!=='address') fd.append(k,v); });
       if (docImage) fd.append('image', docImage);
       fd.append('address', JSON.stringify({ line1:addDocForm.address, line2:'' }));
-      const { data } = await axios.post('/api/admin/add-doctor', fd, {
+      const { data } = await axios.post(`${backendUrl}/admin/add-doctor`, fd, {
         headers:{...H,'Content-Type':'multipart/form-data'},
       });
       if (data.success) {

@@ -108,7 +108,8 @@ const ALL_SPECIALITIES = [
 
 const DoctorRegister = () => {
   const navigate = useNavigate();
-  const { doctorLogin, fetchDoctors } = useApp();
+  // Added backendUrl to the destructuring
+  const { doctorLogin, fetchDoctors, backendUrl } = useApp();
   const [form, setForm] = useState({ name:'', email:'', password:'', speciality:'', degree:'', experience:'', about:'', fees:'', address:'' });
   const [profileImage, setProfileImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -142,17 +143,28 @@ const DoctorRegister = () => {
     setLoading(true);
     try {
       const fd = new FormData();
+      // Ensure all fields are appended correctly
       Object.entries(form).forEach(([k,v]) => fd.append(k,v));
       fd.append('image', profileImage);
-      const { data } = await axios.post('/api/doctors/register', fd, { headers:{ 'Content-Type':'multipart/form-data' } });
+
+      // Updated: Use backendUrl and corrected template literal
+      const { data } = await axios.post(`${backendUrl}/doctors/register`, fd, { 
+        headers:{ 'Content-Type':'multipart/form-data' } 
+      });
+
       if (data.success) {
         doctorLogin(data.token, data.doctor);
         await fetchDoctors();
         toast.success('Doctor account created! Welcome 👨‍⚕️');
         navigate('/doctor/dashboard');
-      } else toast.error(data.message);
-    } catch(err) { toast.error(err.response?.data?.message || 'Registration failed'); }
-    finally { setLoading(false); }
+      } else {
+        toast.error(data.message);
+      }
+    } catch(err) { 
+      toast.error(err.response?.data?.message || 'Registration failed'); 
+    } finally { 
+      setLoading(false); 
+    }
   };
 
   const inp = { width:'100%', padding:'12px 0', border:'none', borderBottom:'2px solid #bae6fd', fontSize:'14px', outline:'none', transition:'border-color .2s', background:'transparent', boxSizing:'border-box' };

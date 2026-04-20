@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 
 const DoctorLogin = () => {
   const navigate = useNavigate();
+  // Ensure backendUrl is pulled from context
   const { doctorLogin, backendUrl } = useApp();
   const [form, setForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
@@ -13,18 +14,28 @@ const DoctorLogin = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Basic validation to prevent empty requests
+    if (!form.email || !form.password) {
+      toast.warn("Please enter both email and password");
+      return;
+    }
+
     setLoading(true);
     try {
+      // Correctly targets https://...onrender.com/api/doctors/login
       const { data } = await axios.post(`${backendUrl}/doctors/login`, form);
+      
       if (data.success) {
         doctorLogin(data.token, data.doctor);
-        toast.success(`Welcome Dr. ${data.doctor.name}! 👨‍⚕️`);
+        toast.success(`Welcome back, Dr. ${data.doctor.name}! 👨‍⚕️`);
         navigate('/doctor/dashboard');
       } else {
-        toast.error(data.message);
+        toast.error(data.message || 'Login failed');
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Login failed');
+      // Captures specific backend error messages (e.g., "Invalid credentials")
+      toast.error(err.response?.data?.message || 'Connection error. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -42,6 +53,8 @@ const DoctorLogin = () => {
     background: '#fff',
     color: '#0f172a',
   };
+
+  // ... (Rest of your component JSX)
 
   return (
     <div style={{

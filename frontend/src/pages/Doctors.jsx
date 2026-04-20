@@ -12,6 +12,8 @@ const specialities = [
 ];
 
 const Doctors = () => {
+  // backendUrl is not needed for axios here, but ensure AppContext.jsx is 
+  // fetching doctors using the correct ${backendUrl}/doctors path we fixed earlier.
   const { doctors } = useApp();
   const [searchParams] = useSearchParams();
   const [selected, setSelected] = useState('All');
@@ -23,11 +25,17 @@ const Doctors = () => {
   }, [searchParams]);
 
   const filtered = doctors.filter((d) => {
-    const matchSpec = selected === 'All' || d.speciality === selected;
+    // FIX: Case-insensitive matching for speciality selection to prevent empty lists
+    const matchSpec = selected === 'All' || 
+      d.speciality.toLowerCase() === selected.toLowerCase();
+    
     const matchSearch = d.name.toLowerCase().includes(search.toLowerCase()) ||
       d.speciality.toLowerCase().includes(search.toLowerCase());
+      
     return matchSpec && matchSearch;
   });
+
+  // ... (Rest of your JSX)
 
   return (
     <div style={{ minHeight:'80vh' }} className="page-enter">

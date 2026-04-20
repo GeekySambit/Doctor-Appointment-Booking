@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useApp } from '../context/AppContext'; // 1. Added context import
 import snehaImg    from '../assets/sneha-kapoor.jpg';
 import arjunImg    from '../assets/arjun-mehta-profile.webp';
 import rohitImg    from '../assets/rohit-das-profile.jpg';
@@ -17,17 +18,22 @@ const LOCAL_IMAGES = {
   'suresh.pillai@clinic.com': sureshImg,
 };
 
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || '';
-const resolveImg = (imgPath, email) => {
-  if (imgPath) {
-    if (imgPath.startsWith('http')) return imgPath;
-    return `${BACKEND_URL}${imgPath}`;
-  }
-  return LOCAL_IMAGES[email] || null;
-};
-
 const DoctorCard = ({ doctor }) => {
   const navigate = useNavigate();
+  const { backendUrl } = useApp(); // 2. Pull backendUrl from context
+
+  // 3. Updated Image Resolver logic
+  const resolveImg = (imgPath, email) => {
+    if (imgPath) {
+      if (imgPath.startsWith('http')) return imgPath;
+      
+      // Strip /api from the URL to find the root /uploads folder
+      const baseUrl = backendUrl ? backendUrl.replace('/api', '') : '';
+      return `${baseUrl}${imgPath}`;
+    }
+    return LOCAL_IMAGES[email] || null;
+  };
+
   const resolvedImage = resolveImg(doctor.image, doctor.email);
 
   const handleImgError = (e) => {
@@ -46,6 +52,7 @@ const DoctorCard = ({ doctor }) => {
   return (
     <>
     <style>{`
+      /* Your existing styles remain exactly the same */
       .dc-card {
         background:#fff;
         border-radius:16px;
@@ -114,8 +121,6 @@ const DoctorCard = ({ doctor }) => {
     <div
       className="dc-card"
       onClick={() => navigate(`/doctors/${doctor._id}`)}
-      onMouseEnter={e => { e.currentTarget.style.transform='translateY(-4px)'; e.currentTarget.style.boxShadow='0 14px 40px rgba(74,124,89,0.18)'; }}
-      onMouseLeave={e => { e.currentTarget.style.transform='translateY(0)'; e.currentTarget.style.boxShadow='0 4px 24px rgba(45,90,61,0.08)'; }}
     >
       <div className="dc-img-wrap">
         {resolvedImage

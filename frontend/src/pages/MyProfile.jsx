@@ -69,11 +69,16 @@ const MyProfile = () => {
     boxSizing:'border-box',
   });
 
+  /* ─── FIXED: Image Resolver for Render ─── */
   const resolveImg = (src) => {
     if (!src) return null;
     if (src.startsWith('http')) return src;
-    return `${import.meta.env.VITE_BACKEND_URL || ''}${src}`;
+    
+    // Strip /api from backendUrl to access the root /uploads folder
+    const baseUrl = backendUrl ? backendUrl.replace('/api', '') : '';
+    return `${baseUrl}${src}`;
   };
+
   const avatarSrc = photoPreview || resolveImg(user?.image) || null;
   const initials = user?.name?.[0]?.toUpperCase() || '?';
 
@@ -93,7 +98,12 @@ const MyProfile = () => {
           <div style={{ position:'relative', flexShrink:0 }}>
             <div style={{ width:'88px', height:'88px', borderRadius:'50%', background:'linear-gradient(135deg,#4a7c59,#2d5a3d)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'32px', color:'#fff', fontWeight:'700', overflow:'hidden', border:'3px solid #e8f5e9' }}>
               {avatarSrc
-                ? <img src={avatarSrc} alt="Profile" style={{ width:'100%',height:'100%',objectFit:'cover' }}/>
+                ? <img 
+                    src={avatarSrc} 
+                    alt="Profile" 
+                    style={{ width:'100%',height:'100%',objectFit:'cover' }}
+                    onError={(e) => { e.target.style.display = 'none'; e.target.parentNode.innerText = initials; }}
+                  />
                 : initials}
             </div>
             <button onClick={() => fileRef.current.click()} style={{ position:'absolute', bottom:0, right:0, width:'28px', height:'28px', borderRadius:'50%', background:'#4a7c59', border:'2px solid #fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'13px' }} title="Change photo">📷</button>

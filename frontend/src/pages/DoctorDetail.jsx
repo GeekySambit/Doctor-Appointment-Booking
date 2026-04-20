@@ -22,6 +22,15 @@ const DoctorDetail = () => {
     '04:30 PM', '05:00 PM', '06:00 PM', '07:00 PM',
   ];
 
+  /* ─── Image Resolver for Render Production ─── */
+  const resolveImage = (imgPath) => {
+    if (!imgPath) return null;
+    if (imgPath.startsWith('http')) return imgPath;
+    // Strip /api from backendUrl to access the root /uploads folder
+    const baseUrl = backendUrl.replace('/api', '');
+    return `${baseUrl}${imgPath}`;
+  };
+
   useEffect(() => {
     const fetchDoctor = async () => {
       try {
@@ -35,7 +44,7 @@ const DoctorDetail = () => {
       }
     };
     fetchDoctor();
-  }, [id]);
+  }, [id, backendUrl]);
 
   const handleBook = async () => {
     if (!token) { navigate('/login'); return; }
@@ -76,7 +85,6 @@ const DoctorDetail = () => {
     </div>
   );
 
-  // Get today + next 6 days
   const getDateOptions = () => {
     const dates = [];
     for (let i = 0; i < 7; i++) {

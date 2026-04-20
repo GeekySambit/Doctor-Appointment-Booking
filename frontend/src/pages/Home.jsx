@@ -386,7 +386,7 @@ const Home = () => {
         </div>
 
         {/* ── Stats strip — sits at bottom of hero ── */}
-        <div style={{ display:'flex', gap:'20px', flexWrap:'wrap', justifyContent:'flex-start', padding:'0 clamp(16px,5vw,80px) 40px', position:'relative', zIndex:2 }}>
+        <div style={{ display:'flex', gap:'20px', flexWrap:'wrap', justifyContent:'flex-start', padding:'0 clamp(16px,5vw,80px) 40px', position:'relative', zIndex:2, marginTop: '40px' }}>
           {[
             { icon:'👨‍⚕️', value:'200+', label:'Specialist Doctors' },
             { icon:'🏥', value:'20+', label:'Departments' },

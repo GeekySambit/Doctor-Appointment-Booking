@@ -50,13 +50,14 @@ const Navbar = () => {
           .hamburger-btn { display:flex !important; }
         }
         .mobile-menu {
-          position:fixed; top:80px; left:0; right:0; background:#fff;
-          border-top:1px solid #d4e8d8; padding:12px 0;
-          box-shadow:0 8px 24px rgba(45,90,61,0.15); z-index:199;
-          transform:translateY(-120%); opacity:0;
-          transition:transform 0.3s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease;
+          position:absolute; top:100%; left:0; right:0; background:#fff;
+          border-top:2px solid #d4e8d8; padding:12px 0;
+          box-shadow:0 8px 24px rgba(45,90,61,0.18); z-index:199;
+          max-height:0; overflow:hidden;
+          transition:max-height 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.3s ease, padding 0.3s ease;
+          opacity:0;
         }
-        .mobile-menu.open { transform:translateY(0); opacity:1; }
+        .mobile-menu.open { max-height:600px; opacity:1; padding:12px 0; }
         .mobile-link {
           display:block; width:100%; padding:14px 24px; border:none; background:none;
           text-align:left; font-size:15px; font-weight:500; color:#1a2e1e; cursor:pointer;
@@ -71,7 +72,6 @@ const Navbar = () => {
         }
         .mobile-book:hover { background:#2d5a3d; }
         @media (max-width:480px) {
-          .mobile-menu { top:68px; }
           .mobile-link { padding:12px 18px; font-size:14px; }
           .mobile-book { width:calc(100% - 36px); margin:6px 18px; }
         }
@@ -89,7 +89,7 @@ const Navbar = () => {
         .nav-logout-btn:hover { background:#dc2626; }
       `}</style>
 
-      <nav style={{ background:'#fff', borderBottom:'1px solid #d4e8d8', padding:'0 clamp(12px,3vw,48px)', display:'flex', alignItems:'center', position:'sticky', top:0, zIndex:200, boxShadow:'0 2px 12px rgba(45,90,61,0.08)' }}>
+      <nav style={{ background:'#fff', borderBottom:'1px solid #d4e8d8', padding:'0 clamp(12px,3vw,48px)', display:'flex', alignItems:'center', position:'sticky', top:0, zIndex:200, boxShadow:'0 2px 12px rgba(45,90,61,0.08)', overflow:'visible' }}>
         {/* Brand */}
         <div onClick={() => navGo('/')} style={{ display:'flex', alignItems:'center', gap:'12px', padding:'14px 0', marginRight:'auto', cursor:'pointer' }}>
           <div style={{ width:'50px', height:'50px', background:'linear-gradient(135deg, #4a7c59, #2d5a3d)', borderRadius:'12px', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, boxShadow:'0 3px 10px rgba(45,90,61,0.3)', transition:'transform 0.2s' }}
@@ -143,10 +143,9 @@ const Navbar = () => {
           <span style={{ display:'block', width:'24px', height:'2.5px', background:'#4a7c59', transition:'all 0.3s', opacity: menuOpen ? 0 : 1 }} />
           <span style={{ display:'block', width:'24px', height:'2.5px', background: menuOpen ? '#4a7c59' : '#1a2e1e', transition:'all 0.3s', transform: menuOpen ? 'rotate(-45deg) translate(5px, -5px)' : 'none' }} />
         </button>
-      </nav>
 
-      {/* Mobile Menu — NO search bar */}
-      <div className={`mobile-menu${menuOpen ? ' open' : ''}`}>
+        {/* Mobile Menu — NO search bar */}
+        <div className={`mobile-menu${menuOpen ? ' open' : ''}`}>
         {navLinks.map((link) => (
           <button key={link.label} className={`mobile-link${isActive(link.path) ? ' active' : ''}`} onClick={() => navGo(link.path)}>{link.label}</button>
         ))}
@@ -164,7 +163,8 @@ const Navbar = () => {
         ) : (
           <button className="mobile-link" onClick={() => navGo('/login')}>Login</button>
         )}
-      </div>
+        </div>
+      </nav>
     </>
   );
 };

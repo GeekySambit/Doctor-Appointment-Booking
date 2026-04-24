@@ -129,7 +129,7 @@ const DoctorCard = ({ doc, onToggle, onDelete }) => (
           {doc.image
             ? <img src={imgUrl(doc.image)} style={{width:'100%',height:'100%',objectFit:'cover'}} alt={doc.name}
                 onError={e=>{e.target.style.display='none';e.target.parentNode.textContent='👨‍⚕️';}}/>
-            : <i className="fas fa-user-doctor" style={{fontSize:'22px',color:'#4a7c59'}}></i>}
+            : '👨‍⚕️'}
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontWeight:'700',color:G.navy,fontSize:'14px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
@@ -153,7 +153,7 @@ const DoctorCard = ({ doc, onToggle, onDelete }) => (
           fontSize:'12px',fontWeight:'700',transition:'all .2s',fontFamily:'inherit',
           background:doc.available ? G.greenLight : '#fef2f2',
           color:doc.available ? G.green : G.danger,
-        }}>{doc.available ? 'Available' : 'Unavailable'}</button>
+        }}>{doc.available ? '✅ Available' : '❌ Unavailable'}</button>
         <button onClick={onDelete} style={{
           padding:'9px 14px',borderRadius:'10px',border:`1px solid #fecaca`,
           background:'#fef2f2',color:G.danger,cursor:'pointer',fontSize:'14px',
@@ -228,7 +228,6 @@ const AdminDashboard = () => {
   const [search, setSearch]                 = useState('');
   const [loading, setLoading]               = useState(false);
   const [contacts, setContacts]             = useState([]);
-  const [pendingDoctors, setPendingDoctors]   = useState([]);
   const [addDocForm, setAddDocForm]         = useState({
     name:'',email:'',password:'',speciality:'',degree:'',experience:'',about:'',fees:'',address:'',
   });
@@ -252,9 +251,7 @@ const AdminDashboard = () => {
     else if (tab==='dashboard')        fetchDashboard();
   }, [tab]);
 
-const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
-
-  const fetchDashboard = async () => {
+const fetchDashboard = async () => {
     setLoading(true);
     try {
       // Updated path
@@ -308,34 +305,6 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
     } catch { toast.error('Failed to load messages'); }
     finally { setLoading(false); }
   };
-
-  const fetchPendingDoctors = async () => {
-    setLoading(true);
-    try {
-      const { data } = await axios.get(`${backendUrl}/admin/pending-doctors`, { headers:H });
-      if (data.success) setPendingDoctors(data.doctors);
-    } catch { toast.error('Failed to load pending doctors'); }
-    finally { setLoading(false); }
-  };
-
-  const approveDoctor = async (id) => {
-    try {
-      await axios.put(`${backendUrl}/admin/doctors/${id}/approve`, {}, { headers:H });
-      toast.success('Doctor approved! They can now log in.');
-      fetchPendingDoctors(); fetchDoctors(); fetchDashboard();
-    } catch { toast.error('Failed to approve doctor'); }
-  };
-
-  const rejectDoctor = (id) => askDelete(
-    'This will permanently delete this pending doctor registration.',
-    async () => {
-      setConfirm(null);
-      try {
-        await axios.delete(`${backendUrl}/admin/doctors/${id}`, { headers:H });
-        toast.success('Pending doctor removed'); fetchPendingDoctors();
-      } catch { toast.error('Failed to reject'); }
-    }
-  );
 
   const toggleAvailability = async (id) => {
     try {
@@ -429,16 +398,14 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
   );
 
   const pendingCount = stats.pendingCancelRequests || 0;
-  const pendingDoctorCount = pendingDoctors.length;
   const navItems = [
-    { id:'dashboard',       label:'Overview',       fa:'fa-chart-pie' },
-    { id:'doctors',         label:'Doctors',         fa:'fa-user-doctor' },
-    { id:'add-doctor',      label:'Add Doctor',      fa:'fa-user-plus' },
-    { id:'appointments',    label:'Appointments',    fa:'fa-calendar-check' },
-    { id:'cancel-requests', label:'Cancel Requests', fa:'fa-bell', badge: pendingCount },
-    { id:'pending-doctors', label:'Pending Doctors', fa:'fa-clock', badge: pendingDoctorCount },
-    { id:'users',           label:'Users',           fa:'fa-users' },
-    { id:'contacts',        label:'Messages',        fa:'fa-envelope' },
+    { id:'dashboard',       label:'Overview',       icon:'📊' },
+    { id:'doctors',         label:'Doctors',         icon:'👨‍⚕️' },
+    { id:'add-doctor',      label:'Add Doctor',      icon:'➕' },
+    { id:'appointments',    label:'Appointments',    icon:'📅' },
+    { id:'cancel-requests', label:'Cancel Requests', icon:'🔔', badge: pendingCount },
+    { id:'users',           label:'Users',           icon:'👥' },
+    { id:'contacts',        label:'Messages',        icon:'📩' },
   ];
 
   /* ── Layout calculations (JS-controlled, no CSS override fights) ── */
@@ -544,7 +511,7 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
               borderRadius:'11px',display:'flex',alignItems:'center',
               justifyContent:'center',fontSize:'18px',flexShrink:0,
               boxShadow:'0 4px 12px rgba(0,0,0,.25)',
-}}><i className="fas fa-hospital-user" style={{color:'#fff',fontSize:'16px'}}></i></div>
+            }}>⚕️</div>
             <div>
               <div style={{color:G.white,fontSize:'13.5px',fontWeight:'700',lineHeight:1.2}}>Admin Panel</div>
               <div style={{color:'rgba(255,255,255,.4)',fontSize:'11px',marginTop:'1px'}}>Genx Nursing Home</div>
@@ -577,7 +544,7 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
                 className={`admin-nav-btn${active?' active':''}`}
               >
                 <span style={{fontSize:'17px',flexShrink:0,position:'relative'}}>
-                  <i className={`fas ${item.fa}`} style={{fontSize:'15px'}}></i>
+                  {item.icon}
                   {item.badge > 0 && (
                     <span style={{
                       position:'absolute',top:'-5px',right:'-7px',
@@ -653,7 +620,6 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
                 {tab==='cancel-requests' && `Cancel Requests (${cancelRequests.length})`}
                 {tab==='users'           && `Users (${users.length})`}
                 {tab==='contacts'        && `Contact Messages (${contacts.length})`}
-                {tab==='pending-doctors'  && `Pending Doctor Approvals (${pendingDoctors.length})`}
               </h1>
               <p style={{margin:'3px 0 0',color:G.muted,fontSize:'12px'}}>
                 {new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
@@ -697,10 +663,10 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
               gap:'14px',marginBottom:'24px',
             }}>
               {[
-                { label:'Total Doctors',        value:stats.totalDoctors,             fa:'fa-user-doctor', accent:G.green,    bg:G.greenLight, sub:'Registered physicians' },
-                { label:'Total Patients',        value:stats.totalUsers,               fa:'fa-users',       accent:'#3b82f6',  bg:'#eff6ff',    sub:'Registered patients' },
-                { label:'Total Appointments',    value:stats.totalAppointments,        fa:'fa-calendar',    accent:G.accent,   bg:'#fffbeb',    sub:'All time bookings' },
-                { label:'Pending Cancellations', value:stats.pendingCancelRequests||0, fa:'fa-bell',        accent:G.danger,   bg:'#fef2f2',    sub:'Awaiting review',
+                { label:'Total Doctors',        value:stats.totalDoctors,             icon:'👨‍⚕️', accent:G.green,    bg:G.greenLight, sub:'Registered physicians' },
+                { label:'Total Patients',        value:stats.totalUsers,               icon:'👥',  accent:'#3b82f6',  bg:'#eff6ff',    sub:'Registered patients' },
+                { label:'Total Appointments',    value:stats.totalAppointments,        icon:'📅',  accent:G.accent,   bg:'#fffbeb',    sub:'All time bookings' },
+                { label:'Pending Cancellations', value:stats.pendingCancelRequests||0, icon:'🔔',  accent:G.danger,   bg:'#fef2f2',    sub:'Awaiting review',
                   onClick:()=>setTab('cancel-requests') },
               ].map(s=>(
                 <div key={s.label} onClick={s.onClick} className="ad-card-hover" style={{
@@ -711,7 +677,7 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
                     width:'50px',height:'50px',background:s.bg,borderRadius:'14px',
                     display:'flex',alignItems:'center',justifyContent:'center',
                     fontSize:'22px',flexShrink:0,
-                  }}><i className={`fas ${s.fa}`} style={{fontSize:'20px',color:s.accent}}></i></div>
+                  }}>{s.icon}</div>
                   <div style={{minWidth:0}}>
                     <div style={{fontSize:'28px',fontWeight:'800',color:s.accent,lineHeight:1}}>{s.value}</div>
                     <div style={{fontWeight:'700',color:G.navy,fontSize:'11.5px',marginTop:'3px'}}>{s.label}</div>
@@ -1050,57 +1016,6 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
           </div>
         )}
 
-        {/* ══════════ PENDING DOCTORS ══════════ */}
-        {tab==='pending-doctors' && (
-          <div className="page-fade">
-            {pendingDoctors.length === 0 ? (
-              <div style={{...card,textAlign:'center',padding:'64px 24px'}}>
-                <div style={{width:'80px',height:'80px',borderRadius:'50%',margin:'0 auto 20px',background:G.greenLight,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'36px',border:`2px solid ${G.border}`}}>✅</div>
-                <h3 style={{fontSize:'18px',fontWeight:'700',color:G.navy,marginBottom:'8px',fontFamily:'inherit'}}>No Pending Registrations</h3>
-                <p style={{color:G.muted}}>All doctor registrations have been reviewed.</p>
-              </div>
-            ) : (
-              <div style={{display:'flex',flexDirection:'column',gap:'14px'}}>
-                <p style={{fontSize:'13px',color:G.muted,margin:0}}>
-                  {pendingDoctors.length} doctor registration{pendingDoctors.length!==1?'s':''} awaiting approval
-                </p>
-                {pendingDoctors.map(doc=>{
-                  const di = imgUrl(doc.image);
-                  return (
-                    <div key={doc._id} className="ad-card-hover" style={{...card,borderLeft:`4px solid #f59e0b`}}>
-                      <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',flexWrap:'wrap',gap:'14px'}}>
-                        <div style={{display:'flex',gap:'14px',alignItems:'flex-start',flex:1,minWidth:0}}>
-                          <div style={{width:'64px',height:'64px',borderRadius:'16px',flexShrink:0,background:G.greenLight,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'22px',overflow:'hidden',border:`2px solid ${G.border}`}}>
-                            {di?<img src={di} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}} onError={e=>{e.target.style.display='none';e.target.parentNode.textContent='👨‍⚕️';}}/>:'👨‍⚕️'}
-                          </div>
-                          <div style={{flex:1,minWidth:0}}>
-                            <div style={{fontWeight:'700',color:G.navy,fontSize:'16px',marginBottom:'2px'}}>Dr. {doc.name}</div>
-                            <div style={{color:G.green,fontWeight:'600',fontSize:'13px',marginBottom:'4px'}}>{doc.speciality}</div>
-                            <div style={{color:G.muted,fontSize:'12px',marginBottom:'8px'}}>{doc.degree} · {doc.experience} · ₹{doc.fees}</div>
-                            <div style={{color:G.muted,fontSize:'12px',marginBottom:'8px'}}><strong>Email:</strong> {doc.email}</div>
-                            {doc.about && <p style={{fontSize:'12.5px',color:G.slate,lineHeight:1.6,margin:0,background:G.greenPale,padding:'8px 12px',borderRadius:'8px',border:`1px solid ${G.border}`}}>{doc.about}</p>}
-                            <div style={{display:'inline-flex',alignItems:'center',gap:'6px',background:'#fffbeb',border:'1px solid #fde68a',borderRadius:'99px',padding:'4px 12px',fontSize:'11px',color:'#92400e',marginTop:'8px',fontWeight:'600'}}>
-                              ⏳ Pending Admin Approval
-                            </div>
-                          </div>
-                        </div>
-                        <div style={{display:'flex',gap:'10px',flexWrap:'wrap',alignItems:'center'}}>
-                          <button onClick={()=>rejectDoctor(doc._id)} style={{padding:'9px 20px',borderRadius:'10px',border:`1.5px solid #fca5a5`,background:'#fef2f2',color:G.danger,fontSize:'13px',fontWeight:'700',cursor:'pointer',fontFamily:'inherit'}}>
-                            ❌ Reject
-                          </button>
-                          <button onClick={()=>approveDoctor(doc._id)} style={{padding:'9px 20px',borderRadius:'10px',border:'none',background:`linear-gradient(135deg,${G.green},${G.greenDark})`,color:G.white,fontSize:'13px',fontWeight:'700',cursor:'pointer',fontFamily:'inherit',boxShadow:`0 4px 14px rgba(74,124,89,.3)`}}>
-                            ✅ Approve
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
         {/* ══════════ CONTACTS ══════════ */}
         {tab==='contacts' && (
           <div className="page-fade">
@@ -1135,15 +1050,14 @@ const askDelete = (message, onConfirm) => setConfirm({ message, onConfirm });
                             </div>
                             <button
                               onClick={()=>askDelete('Delete this message permanently?',async()=>{
-                                setConfirm(null);
                                 try{
-                                  const{data}=await axios.delete(`${backendUrl}/contact/${msg._id}`,{headers:H});
+                                  const{data}=await axios.delete(`/api/contact/${msg._id}`,{headers:H});
                                   if(data.success){toast.success('Message deleted');fetchContacts();}
-                                  else toast.error('Failed to delete');
-                                }catch{toast.error('Failed to delete message');}
+                                  else toast.error('Failed');
+                                }catch{toast.error('Failed to delete');}
                               })}
                               style={{padding:'5px 12px',background:'#fef2f2',color:G.danger,border:`1px solid #fecaca`,borderRadius:'8px',fontSize:'12px',cursor:'pointer',fontWeight:'600',fontFamily:'inherit'}}
-                            ><i className="fas fa-trash-can"></i> Delete</button>
+                            >🗑 Delete</button>
                           </div>
                         </div>
                         {subject && (

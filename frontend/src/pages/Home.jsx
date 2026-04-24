@@ -4,26 +4,26 @@ import { useApp } from '../context/AppContext';
 import DoctorCard from '../components/DoctorCard';
 
 const departments = [
-  { icon:'🦷', name:'Dental' },
-  { icon:'🫀', name:'Cardiology' },
-  { icon:'🦴', name:'Orthopedics' },
-  { icon:'👶', name:'Pediatrics' },
-  { icon:'🧬', name:'Gynecology' },
-  { icon:'🧴', name:'Dermatology' },
-  { icon:'👂', name:'ENT' },
-  { icon:'🧠', name:'Neurology' },
-  { icon:'🫁', name:'Pulmonology' },
-  { icon:'🔬', name:'Oncology' },
-  { icon:'🦺', name:'Urology' },
-  { icon:'🩺', name:'General Medicine' },
-  { icon:'🧪', name:'Gastroenterology' },
-  { icon:'🦾', name:'Nephrology' },
-  { icon:'👁️', name:'Ophthalmology' },
-  { icon:'🧘', name:'Psychiatry' },
-  { icon:'💉', name:'Endocrinology' },
-  { icon:'🩸', name:'Hematology' },
-  { icon:'🫸', name:'Rheumatology' },
-  { icon:'🩻', name:'Radiology' },
+  { icon:'fa-tooth',         fa:'fas', name:'Dental' },
+  { icon:'fa-heart-pulse',   fa:'fas', name:'Cardiology' },
+  { icon:'fa-bone',          fa:'fas', name:'Orthopedics' },
+  { icon:'fa-baby',          fa:'fas', name:'Pediatrics' },
+  { icon:'fa-venus',         fa:'fas', name:'Gynecology' },
+  { icon:'fa-spa',           fa:'fas', name:'Dermatology' },
+  { icon:'fa-ear-listen',    fa:'fas', name:'ENT' },
+  { icon:'fa-brain',         fa:'fas', name:'Neurology' },
+  { icon:'fa-lungs',         fa:'fas', name:'Pulmonology' },
+  { icon:'fa-ribbon',        fa:'fas', name:'Oncology' },
+  { icon:'fa-kidneys',       fa:'fas', name:'Urology' },
+  { icon:'fa-stethoscope',   fa:'fas', name:'General Medicine' },
+  { icon:'fa-stomach',       fa:'fas', name:'Gastroenterology' },
+  { icon:'fa-filter-circle-dollar', fa:'fas', name:'Nephrology' },
+  { icon:'fa-eye',           fa:'fas', name:'Ophthalmology' },
+  { icon:'fa-brain',         fa:'fas', name:'Psychiatry' },
+  { icon:'fa-syringe',       fa:'fas', name:'Endocrinology' },
+  { icon:'fa-droplet',       fa:'fas', name:'Hematology' },
+  { icon:'fa-joint',         fa:'fas', name:'Rheumatology' },
+  { icon:'fa-x-ray',         fa:'fas', name:'Radiology' },
 ];
 
 const reviews = [
@@ -34,10 +34,10 @@ const reviews = [
 ];
 
 const blogs = [
-  { tag:'Heart Health', title:'10 Daily Habits That Protect Your Heart', excerpt:'Small lifestyle changes can dramatically reduce your risk of cardiovascular disease. From the foods you eat to how much you sleep, here\'s what our cardiologists recommend for a stronger heart.', readTime:'5 min read', icon:'🫀', color:'#fee2e2', accent:'#ef4444' },
-  { tag:'Nutrition', title:'The Power of an Anti-Inflammatory Diet', excerpt:'Chronic inflammation is at the root of many serious diseases. Our nutritionists explain which foods fight inflammation, which foods trigger it, and how to build a diet that heals from within.', readTime:'7 min read', icon:'🥦', color:'#dcfce7', accent:'#16a34a' },
-  { tag:'Mental Wellness', title:'Recognising Early Signs of Burnout', excerpt:'Burnout is more than just tiredness — it\'s a state of chronic stress that can severely impact your health. Learn the early warning signs and what our psychiatrists suggest for prevention and recovery.', readTime:'6 min read', icon:'🧠', color:'#ede9fe', accent:'#7c3aed' },
-  { tag:'Women\'s Health', title:'Understanding Your Hormonal Health at Every Age', excerpt:'Hormonal changes affect women throughout life — from puberty to pregnancy to menopause. Our gynecologists explain what\'s normal, what\'s not, and when to seek specialist guidance.', readTime:'8 min read', icon:'🧬', color:'#fce7f3', accent:'#db2777' },
+  { tag:'Heart Health', title:'10 Daily Habits That Protect Your Heart', excerpt:'Small lifestyle changes can dramatically reduce your risk of cardiovascular disease. From the foods you eat to how much you sleep, here\'s what our cardiologists recommend for a stronger heart.', readTime:'5 min read', icon:'fa-heart-pulse', color:'#fee2e2', accent:'#ef4444' },
+  { tag:'Nutrition', title:'The Power of an Anti-Inflammatory Diet', excerpt:'Chronic inflammation is at the root of many serious diseases. Our nutritionists explain which foods fight inflammation, which foods trigger it, and how to build a diet that heals from within.', readTime:'7 min read', icon:'fa-leaf', color:'#dcfce7', accent:'#16a34a' },
+  { tag:'Mental Wellness', title:'Recognising Early Signs of Burnout', excerpt:'Burnout is more than just tiredness — it\'s a state of chronic stress that can severely impact your health. Learn the early warning signs and what our psychiatrists suggest for prevention and recovery.', readTime:'6 min read', icon:'fa-brain', color:'#ede9fe', accent:'#7c3aed' },
+  { tag:'Women\'s Health', title:'Understanding Your Hormonal Health at Every Age', excerpt:'Hormonal changes affect women throughout life — from puberty to pregnancy to menopause. Our gynecologists explain what\'s normal, what\'s not, and when to seek specialist guidance.', readTime:'8 min read', icon:'fa-venus', color:'#fce7f3', accent:'#db2777' },
 ];
 
 function RevealSection({ children, style, className }) {
@@ -63,6 +63,7 @@ const Home = () => {
   const [showDeptDropdown, setShowDeptDropdown] = useState(false);
   const [showDocDropdown, setShowDocDropdown] = useState(false);
   const [heroVisible, setHeroVisible] = useState(false);
+  const [searchError, setSearchError] = useState('');
   const searchRef = useRef(null);
 
   useEffect(() => {
@@ -77,24 +78,37 @@ const Home = () => {
     return () => { clearTimeout(t); document.removeEventListener('mousedown', handleClick); };
   }, []);
 
+  // Only show approved doctors (approved: true)
+  const approvedDoctors = doctors.filter(d => d.approved !== false);
 
   const filteredDepts = departments.filter(d => 
     d.name.toLowerCase().includes(deptSearch.toLowerCase())
   );
 
-  const filteredDocs = doctors.filter(d =>
-    // Added optional chaining (?.) and case-insensitive matching
+  const filteredDocs = approvedDoctors.filter(d =>
     d.name?.toLowerCase().includes(docSearch.toLowerCase()) ||
     d.speciality?.toLowerCase().includes(docSearch.toLowerCase())
   );
 
-  // Example for the Doctor search results click handler
   const handleDocClick = (id) => {
     navigate(`/doctors/${id}`);
     setShowDocDropdown(false);
     setDocSearch('');
   };
-  
+
+  const handleSearch = () => {
+    if (activeTab === 'department') {
+      navigate('/departments');
+    } else {
+      if (!docSearch.trim()) {
+        setSearchError('Please enter a doctor name or speciality to search.');
+        return;
+      }
+      setSearchError('');
+      navigate(`/doctors?search=${encodeURIComponent(docSearch)}`);
+    }
+  };
+
   return (
     <div className="page-enter">
       <style>{`
@@ -128,7 +142,6 @@ const Home = () => {
           z-index:4; pointer-events:none;
         }
 
-        /* floating badge */
         .hero-badge {
           position:absolute; background:#fff; border-radius:14px;
           padding:10px 16px; box-shadow:0 8px 28px rgba(0,0,0,0.14);
@@ -184,6 +197,8 @@ const Home = () => {
           transition:border-color 0.2s, box-shadow 0.2s; box-sizing:border-box;
         }
         .fw-input:focus { border-color:#4a7c59; box-shadow:0 0 0 3px rgba(74,124,89,0.12); }
+        .fw-input.error { border-color:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,0.12); }
+        .fw-error { font-size:12px; color:#ef4444; margin-top:6px; display:flex; align-items:center; gap:5px; }
         .fw-dropdown {
           position:absolute; top:calc(100% + 6px); left:0; right:0;
           background:#fff; border-radius:10px;
@@ -228,6 +243,8 @@ const Home = () => {
         }
         .dept-pill:hover { background:#4a7c59; border-color:#4a7c59; transform:translateY(-4px); box-shadow:0 8px 20px rgba(74,124,89,0.25); }
         .dept-pill:hover .dept-label { color:#fff; }
+        .dept-pill:hover .dept-fa-icon { color:#fff !important; }
+        .dept-fa-icon { font-size:26px; color:#4a7c59; transition:color 0.22s; }
         .dept-label { font-size:12.5px; color:#3d5a45; font-weight:500; margin-top:8px; text-align:center; transition:color 0.22s; }
         .why-card { padding:32px 28px; border-radius:16px; border:1px solid #d4e8d8; text-align:center; transition:box-shadow 0.25s, border-color 0.25s, transform 0.25s; background:#fff; }
         .why-card:hover { box-shadow:0 12px 36px rgba(74,124,89,0.16); border-color:#4a7c59; transform:translateY(-4px); }
@@ -262,7 +279,6 @@ const Home = () => {
           transition:transform 0.3s cubic-bezier(0.22,1,0.36,1), box-shadow 0.3s ease;
         }
         .review-card:hover { transform:translateY(-6px); box-shadow:0 20px 48px rgba(45,90,61,0.14); }
-        .review-quote { position:absolute; top:20px; right:24px; font-size:72px; line-height:1; color:#e8f5e9; font-family:'Playfair Display',serif; user-select:none; }
         .review-stars { color:#f59e0b; font-size:16px; letter-spacing:2px; margin-bottom:14px; }
         .review-text { font-style:italic; color:#3d5a45; line-height:1.8; font-size:14.5px; margin-bottom:20px; font-family:'Lora',serif; }
         .review-avatar {
@@ -275,6 +291,14 @@ const Home = () => {
         /* ── Reveal ── */
         .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.65s ease, transform 0.65s ease; }
         .reveal.revealed { opacity:1; transform:translateY(0); }
+
+        /* ── Hero feature pills ── */
+        .hero-pill {
+          font-size:12.5px; background:rgba(255,255,255,0.13); backdrop-filter:blur(4px);
+          border:1px solid rgba(255,255,255,0.22); padding:6px 14px;
+          border-radius:99px; color:rgba(255,255,255,0.9);
+          display:inline-flex; align-items:center; gap:7px;
+        }
 
         /* ── Responsive ── */
         @media(max-width:1000px){
@@ -308,31 +332,24 @@ const Home = () => {
       `}</style>
 
       {/* ═══════════════════════════════════════
-          HERO — Full bleed with clinic bg image
+          HERO
           ═══════════════════════════════════════ */}
       <section style={{ position:'relative', overflow:'hidden', color:'#fff', minHeight:'580px' }}>
-
-        {/* Layer 1 — actual clinic/hospital photo as wide background */}
         <div style={{
           position:'absolute', inset:0,
           backgroundImage:'url("https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=1800&auto=format&fit=crop&q=70")',
           backgroundSize:'cover', backgroundPosition:'center 30%',
         }} />
-        {/* Layer 2 — left-heavy dark gradient so text is always readable */}
         <div style={{
           position:'absolute', inset:0,
           background:'linear-gradient(100deg, rgba(13,35,24,0.92) 0%, rgba(26,61,36,0.88) 38%, rgba(45,90,61,0.72) 62%, rgba(74,124,89,0.38) 80%, rgba(74,124,89,0.05) 100%)',
         }} />
-        {/* Subtle teal vignette at bottom */}
         <div style={{ position:'absolute', bottom:0, left:0, right:0, height:'120px', background:'linear-gradient(to top, rgba(13,35,24,0.5), transparent)' }} />
 
-        {/* Inner layout */}
         <div className="hero-section-inner" style={{ display:'flex', alignItems:'center', gap:'80px', padding:'clamp(40px,6vw,80px) clamp(16px,5vw,80px) 40px', position:'relative', zIndex:2, minHeight:'520px', paddingRight:'clamp(16px,42%,520px)' }}>
-
-          {/* ── LEFT: Text content ── */}
           <div className={`hero-content-enter${heroVisible ? ' visible' : ''}`} style={{ flex:'1 1 380px', minWidth:0 }}>
             <div style={{ display:'inline-flex', alignItems:'center', gap:'8px', background:'rgba(200,168,75,0.18)', border:'1px solid rgba(200,168,75,0.45)', padding:'6px 16px', borderRadius:'99px', fontSize:'12.5px', marginBottom:'22px', backdropFilter:'blur(6px)', color:'#f0d87a' }}>
-              🏆 Trusted by 10,000+ Patients — Genx Nursing Home
+              <i className="fas fa-trophy" style={{fontSize:'11px'}}></i> Trusted by 10,000+ Patients — Genx Nursing Home
             </div>
             <h1 style={{ fontFamily:'Playfair Display, serif', fontSize:'clamp(32px, 4.2vw, 56px)', lineHeight:1.1, marginBottom:'22px', textShadow:'0 2px 12px rgba(0,0,0,0.35)' }}>
               Medical Services<br />
@@ -342,19 +359,23 @@ const Home = () => {
               Browse our extensive list of trusted specialists and schedule your appointment hassle-free — all from the comfort of your home.
             </p>
             <div style={{ display:'flex', gap:'16px', flexWrap:'wrap' }}>
-              <button className="hero-cta-btn" onClick={() => navigate('/doctors')}>Book Appointment →</button>
+              <button className="hero-cta-btn" onClick={() => navigate('/doctors')}>Book Appointment <i className="fas fa-arrow-right" style={{marginLeft:'6px'}}></i></button>
               <button className="hero-outline-btn" onClick={() => navigate('/about')}>Learn More</button>
             </div>
 
-            {/* Inline mini feature pills */}
             <div style={{ display:'flex', gap:'12px', flexWrap:'wrap', marginTop:'32px' }}>
-              {['✅ Verified Doctors','📅 24/7 Booking','🔒 Secure & Private'].map(t => (
-                <span key={t} style={{ fontSize:'12.5px', background:'rgba(255,255,255,0.13)', backdropFilter:'blur(4px)', border:'1px solid rgba(255,255,255,0.22)', padding:'6px 14px', borderRadius:'99px', color:'rgba(255,255,255,0.9)' }}>{t}</span>
+              {[
+                {icon:'fa-circle-check', label:'Verified Doctors'},
+                {icon:'fa-calendar-check', label:'24/7 Booking'},
+                {icon:'fa-shield-halved', label:'Secure & Private'},
+              ].map(t => (
+                <span key={t.label} className="hero-pill">
+                  <i className={`fas ${t.icon}`} style={{fontSize:'11px'}}></i> {t.label}
+                </span>
               ))}
             </div>
           </div>
 
-          {/* ── RIGHT: Doctor image, pill-shaped frame ── */}
           <div className={`hero-img-enter${heroVisible ? ' visible' : ''}`} style={{ position:'absolute', right:0, top:0, bottom:0, width:'clamp(260px,38%,500px)', zIndex:1 }}>
             <div className="doctor-img-frame">
               <img
@@ -363,38 +384,37 @@ const Home = () => {
                 alt="Trusted Doctor at Genx Nursing Home"
                 style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center 15%', display:'block' }}
               />
-              {/* Gradient blend on left edge so text stays readable */}
               <div style={{ position:'absolute', inset:0, background:'linear-gradient(to right, rgba(13,35,24,0.35) 0%, rgba(13,35,24,0.05) 35%, transparent 65%)', zIndex:3, borderRadius:'inherit' }} />
             </div>
 
-            {/* Floating badge — bottom left */}
             <div className="hero-badge" style={{ bottom:'32px', left:'12px', zIndex:5 }}>
-              <div style={{ width:38, height:38, borderRadius:'50%', background:'linear-gradient(135deg,#4a7c59,#2d5a3d)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'18px', flexShrink:0 }}>✅</div>
+              <div style={{ width:38, height:38, borderRadius:'50%', background:'linear-gradient(135deg,#4a7c59,#2d5a3d)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <i className="fas fa-user-doctor" style={{color:'#fff', fontSize:'16px'}}></i>
+              </div>
               <div>
                 <div style={{ fontSize:'13px', fontWeight:'700', color:'#1a2e1e', lineHeight:1.2 }}>Verified Doctors</div>
                 <div style={{ fontSize:'11px', color:'#6b8070', marginTop:'2px' }}>200+ Specialists</div>
               </div>
             </div>
 
-            {/* Floating badge — top right */}
             <div className="hero-badge-2" style={{ top:'36px', right:'20px', background:'linear-gradient(135deg,#4a7c59,#2d5a3d)', color:'#fff', zIndex:5 }}>
-              <div style={{ fontSize:'22px', marginBottom:'4px' }}>⭐</div>
+              <i className="fas fa-star" style={{fontSize:'20px', marginBottom:'4px', display:'block'}}></i>
               <div style={{ fontSize:'18px', fontWeight:'800', lineHeight:1 }}>4.9/5</div>
               <div style={{ fontSize:'11px', opacity:.85, marginTop:'4px' }}>Patient Rating</div>
             </div>
           </div>
         </div>
 
-        {/* ── Stats strip — sits at bottom of hero ── */}
-        <div style={{ display:'flex', gap:'20px', flexWrap:'wrap', justifyContent:'flex-start', padding:'0 clamp(16px,5vw,80px) 40px', position:'relative', zIndex:2, marginTop: '40px' }}>
+        {/* Stats strip */}
+        <div style={{ display:'flex', gap:'20px', flexWrap:'wrap', justifyContent:'flex-start', padding:'0 clamp(16px,5vw,80px) 40px', position:'relative', zIndex:2, marginTop:'40px' }}>
           {[
-            { icon:'👨‍⚕️', value:'200+', label:'Specialist Doctors' },
-            { icon:'🏥', value:'20+', label:'Departments' },
-            { icon:'😊', value:'10K+', label:'Happy Patients' },
-            { icon:'🏆', value:'15+', label:'Years of Excellence' },
+            { icon:'fa-user-doctor', value:'200+', label:'Specialist Doctors' },
+            { icon:'fa-hospital', value:'20+', label:'Departments' },
+            { icon:'fa-face-smile', value:'10K+', label:'Happy Patients' },
+            { icon:'fa-award', value:'15+', label:'Years of Excellence' },
           ].map((stat) => (
             <div key={stat.label} className="stat-card">
-              <div style={{ fontSize:'24px', marginBottom:'6px' }}>{stat.icon}</div>
+              <i className={`fas ${stat.icon}`} style={{ fontSize:'22px', marginBottom:'6px', display:'block', color:'#7ec899' }}></i>
               <div style={{ fontSize:'21px', fontWeight:'700', fontFamily:'Playfair Display, serif' }}>{stat.value}</div>
               <div style={{ fontSize:'11.5px', opacity:.8, marginTop:'3px' }}>{stat.label}</div>
             </div>
@@ -403,22 +423,26 @@ const Home = () => {
       </section>
 
       {/* ═══════════════════════════════════════
-          FULL-WIDTH SEARCH — cream background
+          FULL-WIDTH SEARCH
           ═══════════════════════════════════════ */}
       <div ref={searchRef} className="fw-search-section">
         <h2 className="fw-search-title">Search Doctors &amp; Book Your Appointment</h2>
         <p className="fw-search-sub">Search by department or by doctor name — find the right specialist in seconds</p>
         <div className="fw-tabs">
           <div className="fw-tab-group">
-            <button className={`fw-tab${activeTab === 'department' ? ' active' : ''}`} onClick={() => setActiveTab('department')}>🏥 Search By Department</button>
-            <button className={`fw-tab${activeTab === 'doctor' ? ' active' : ''}`} onClick={() => setActiveTab('doctor')}>👨‍⚕️ Search By Doctor</button>
+            <button className={`fw-tab${activeTab === 'department' ? ' active' : ''}`} onClick={() => { setActiveTab('department'); setSearchError(''); }}>
+              <i className="fas fa-hospital" style={{marginRight:'7px'}}></i> Search By Department
+            </button>
+            <button className={`fw-tab${activeTab === 'doctor' ? ' active' : ''}`} onClick={() => { setActiveTab('doctor'); setSearchError(''); }}>
+              <i className="fas fa-user-doctor" style={{marginRight:'7px'}}></i> Search By Doctor
+            </button>
           </div>
         </div>
         <div className="fw-inputs">
           {activeTab === 'department' ? (
             <div className="fw-field">
               <input className="fw-input" placeholder="e.g. Cardiology, Dental, Pediatrics..." value={deptSearch} autoComplete="off"
-                onChange={e => { setDeptSearch(e.target.value); setShowDeptDropdown(true); }}
+                onChange={e => { setDeptSearch(e.target.value); setShowDeptDropdown(true); setSearchError(''); }}
                 onFocus={() => setShowDeptDropdown(true)}
                 onKeyDown={e => e.key === 'Enter' && navigate('/departments')} />
               {showDeptDropdown && deptSearch && (
@@ -428,7 +452,7 @@ const Home = () => {
                     : filteredDepts.map(d => (
                       <div key={d.name} className="fw-dropdown-item"
                         onClick={() => { setDeptSearch(d.name); setShowDeptDropdown(false); navigate('/departments'); }}>
-                        <span style={{ fontSize:'20px' }}>{d.icon}</span>{d.name}
+                        <i className={`${d.fa} ${d.icon}`} style={{ color:'#4a7c59', width:'18px', textAlign:'center' }}></i>{d.name}
                       </div>
                     ))}
                 </div>
@@ -436,17 +460,27 @@ const Home = () => {
             </div>
           ) : (
             <div className="fw-field">
-              <input className="fw-input" placeholder="e.g. Dr. Kapoor, Cardiologist..." value={docSearch} autoComplete="off"
-                onChange={e => { setDocSearch(e.target.value); setShowDocDropdown(true); }}
+              <input
+                className={`fw-input${searchError ? ' error' : ''}`}
+                placeholder="e.g. Dr. Kapoor, Cardiologist..."
+                value={docSearch}
+                autoComplete="off"
+                onChange={e => { setDocSearch(e.target.value); setShowDocDropdown(true); setSearchError(''); }}
                 onFocus={() => setShowDocDropdown(true)}
-                onKeyDown={e => e.key === 'Enter' && navigate(`/doctors?search=${encodeURIComponent(docSearch)}`)} />
+                onKeyDown={e => e.key === 'Enter' && handleSearch()}
+              />
+              {searchError && (
+                <div className="fw-error">
+                  <i className="fas fa-circle-exclamation"></i> {searchError}
+                </div>
+              )}
               {showDocDropdown && docSearch && (
                 <div className="fw-dropdown">
                   {filteredDocs.length === 0
                     ? <div className="fw-dropdown-item" style={{ color:'#6b8070' }}>No doctors found</div>
                     : filteredDocs.slice(0, 8).map(d => (
                       <div key={d._id} className="fw-dropdown-item"
-                        onClick={() => { setDocSearch(d.name); setShowDocDropdown(false); navigate(`/doctors/${d._id}`); }}>
+                        onClick={() => handleDocClick(d._id)}>
                         {d.image && <img src={d.image.startsWith('http') ? d.image : `${import.meta.env.VITE_BACKEND_URL || ''}${d.image}`} alt="" style={{ width:32, height:32, borderRadius:'50%', objectFit:'cover' }} onError={e => e.target.style.display = 'none'} />}
                         <div>
                           <div style={{ fontWeight:'600' }}>{d.name}</div>
@@ -458,11 +492,9 @@ const Home = () => {
               )}
             </div>
           )}
-          <button className="fw-search-btn"
-            onClick={() => {
-              if (activeTab === 'department') navigate('/departments');
-              else navigate(`/doctors?search=${encodeURIComponent(docSearch)}`);
-            }}>🔍 Search</button>
+          <button className="fw-search-btn" onClick={handleSearch}>
+            <i className="fas fa-magnifying-glass" style={{marginRight:'8px'}}></i>Search
+          </button>
         </div>
       </div>
 
@@ -477,7 +509,7 @@ const Home = () => {
         <div style={{ display:'flex', gap:'14px', flexWrap:'wrap', justifyContent:'center', maxWidth:'1100px', margin:'0 auto 32px' }}>
           {departments.slice(0, 12).map((d) => (
             <button key={d.name} className="dept-pill" onClick={() => navigate('/departments')}>
-              <span style={{ fontSize:'30px' }}>{d.icon}</span>
+              <i className={`${d.fa} ${d.icon} dept-fa-icon`}></i>
               <span className="dept-label">{d.name}</span>
             </button>
           ))}
@@ -488,7 +520,7 @@ const Home = () => {
       </RevealSection>
 
       {/* ═══════════════════════════════════
-          TOP DOCTORS (no search bar)
+          TOP DOCTORS (approved only)
           ═══════════════════════════════════ */}
       <RevealSection style={{ padding:'clamp(32px,5vw,64px) clamp(16px,4vw,64px)', background:'#faf8f4', backgroundImage:'url("https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=1400&auto=format&fit=crop&q=40")', backgroundSize:'cover', backgroundAttachment:'fixed', backgroundPosition:'center', position:'relative' }}>
         <div style={{ position:'absolute', inset:0, background:'rgba(250,248,244,0.95)' }} />
@@ -497,14 +529,14 @@ const Home = () => {
             <h2 style={{ fontFamily:'Playfair Display, serif', fontSize:'32px', color:'#1a2e1e', marginBottom:'12px' }}>Top Doctors to Book</h2>
             <p style={{ color:'#6b8070', fontSize:'15px' }}>Meet our trusted specialists — click any card to book an appointment</p>
           </div>
-          {doctors.length === 0 ? (
+          {approvedDoctors.length === 0 ? (
             <div style={{ textAlign:'center', color:'#6b8070', padding:'60px 0' }}>
-              <div style={{ fontSize:'48px', marginBottom:'16px' }}>👨‍⚕️</div>
-              <p>No doctors available yet. They will appear here once added by admin.</p>
+              <i className="fas fa-user-doctor" style={{ fontSize:'48px', marginBottom:'16px', display:'block', color:'#d4e8d8' }}></i>
+              <p>No doctors available yet. They will appear here once approved by admin.</p>
             </div>
           ) : (
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(320px, 1fr))', gap:'16px', maxWidth:'1200px', margin:'0 auto' }}>
-              {doctors.slice(0, 8).map((doc) => (
+              {approvedDoctors.slice(0, 8).map((doc) => (
                 <DoctorCard key={doc._id} doctor={doc} />
               ))}
             </div>
@@ -525,13 +557,13 @@ const Home = () => {
         </div>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(240px, 1fr))', gap:'28px', maxWidth:'1100px', margin:'0 auto' }}>
           {[
-            { icon:'🩺', title:'Expert Doctors', desc:'Access to 200+ verified specialist doctors across all departments.' },
-            { icon:'📅', title:'Easy Scheduling', desc:'Book appointments online in seconds, 24/7 from anywhere.' },
-            { icon:'🔒', title:'Secure & Private', desc:'Your health data is encrypted and completely private.' },
-            { icon:'⚡', title:'Quick Consultation', desc:'Get connected with doctors fast with minimal wait times.' },
+            { icon:'fa-stethoscope', title:'Expert Doctors', desc:'Access to 200+ verified specialist doctors across all departments.' },
+            { icon:'fa-calendar-check', title:'Easy Scheduling', desc:'Book appointments online in seconds, 24/7 from anywhere.' },
+            { icon:'fa-shield-halved', title:'Secure & Private', desc:'Your health data is encrypted and completely private.' },
+            { icon:'fa-bolt', title:'Quick Consultation', desc:'Get connected with doctors fast with minimal wait times.' },
           ].map((item) => (
             <div key={item.title} className="why-card">
-              <div style={{ fontSize:'40px', marginBottom:'16px' }}>{item.icon}</div>
+              <i className={`fas ${item.icon}`} style={{ fontSize:'36px', color:'#4a7c59', marginBottom:'16px', display:'block' }}></i>
               <h3 style={{ fontFamily:'Playfair Display, serif', fontSize:'19px', marginBottom:'10px', color:'#1a2e1e' }}>{item.title}</h3>
               <p style={{ color:'#6b8070', fontSize:'14px', lineHeight:1.7 }}>{item.desc}</p>
             </div>
@@ -540,7 +572,7 @@ const Home = () => {
       </RevealSection>
 
       {/* ═══════════════════════════════════════════════
-          HEALTH BLOGS — cream bg, editorial style
+          HEALTH BLOGS
           ═══════════════════════════════════════════════ */}
       <RevealSection style={{ padding:'clamp(36px,6vw,72px) clamp(16px,4vw,64px)', background:'linear-gradient(180deg, #f7f3eb 0%, #faf8f4 100%)', borderTop:'1px solid #e8dfd0' }}>
         <div style={{ textAlign:'center', marginBottom:'48px' }}>
@@ -555,10 +587,8 @@ const Home = () => {
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px, 1fr))', gap:'24px', maxWidth:'1200px', margin:'0 auto 40px' }}>
           {blogs.map((b) => (
             <div key={b.title} className="blog-card" onClick={() => navigate('/about')}>
-              {/* Coloured icon header */}
               <div className="blog-card-img" style={{ background:b.color }}>
-                <span>{b.icon}</span>
-                {/* decorative circles */}
+                <i className={`fas ${b.icon}`} style={{ fontSize:'48px', color:b.accent, position:'relative', zIndex:1 }}></i>
                 <div style={{ position:'absolute', top:'-20px', right:'-20px', width:'80px', height:'80px', borderRadius:'50%', background:'rgba(255,255,255,0.25)' }} />
                 <div style={{ position:'absolute', bottom:'-12px', left:'-12px', width:'50px', height:'50px', borderRadius:'50%', background:'rgba(255,255,255,0.18)' }} />
               </div>
@@ -569,7 +599,7 @@ const Home = () => {
                 </div>
                 <h3 style={{ fontFamily:'Playfair Display, serif', fontSize:'17px', color:'#1a2e1e', lineHeight:1.4, marginBottom:'12px', fontWeight:'700' }}>{b.title}</h3>
                 <p style={{ fontSize:'13.5px', color:'#6b8070', lineHeight:1.75, fontStyle:'italic', flex:1, marginBottom:'20px' }}>{b.excerpt}</p>
-                <button className="blog-read-btn">Read Article <span>→</span></button>
+                <button className="blog-read-btn">Read Article <i className="fas fa-arrow-right"></i></button>
               </div>
             </div>
           ))}
@@ -580,10 +610,9 @@ const Home = () => {
       </RevealSection>
 
       {/* ═══════════════════════════════════════════════
-          PATIENT REVIEWS — cream, italic, elegant
+          PATIENT REVIEWS
           ═══════════════════════════════════════════════ */}
       <RevealSection style={{ padding:'clamp(36px,6vw,72px) clamp(16px,4vw,64px)', background:'#faf8f4', borderTop:'1px solid #e8dfd0', position:'relative', overflow:'hidden' }}>
-        {/* Big decorative quote behind everything */}
         <div style={{ position:'absolute', top:'-20px', left:'50%', transform:'translateX(-50%)', fontSize:'300px', lineHeight:1, color:'rgba(74,124,89,0.04)', fontFamily:'Playfair Display,serif', userSelect:'none', pointerEvents:'none', zIndex:0 }}>❝</div>
 
         <div style={{ position:'relative', zIndex:1 }}>
@@ -600,7 +629,7 @@ const Home = () => {
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(280px, 1fr))', gap:'24px', maxWidth:'1200px', margin:'0 auto' }}>
             {reviews.map((r) => (
               <div key={r.name} className="review-card">
-                <div className="review-quote">❝</div>
+                <div style={{ position:'absolute', top:'20px', right:'24px', fontSize:'72px', lineHeight:1, color:'#e8f5e9', fontFamily:'Playfair Display,serif', userSelect:'none' }}>❝</div>
                 <div className="review-stars">{'★'.repeat(r.rating)}</div>
                 <p className="review-text">"{r.text}"</p>
                 <div style={{ display:'flex', alignItems:'center', gap:'12px' }}>
@@ -615,10 +644,9 @@ const Home = () => {
             ))}
           </div>
 
-          {/* Bottom decorative line */}
           <div style={{ textAlign:'center', marginTop:'52px' }}>
             <div style={{ display:'inline-flex', gap:'8px', alignItems:'center' }}>
-              {['⭐','⭐','⭐','⭐','⭐'].map((s,i) => <span key={i} style={{ fontSize:'22px' }}>{s}</span>)}
+              {[1,2,3,4,5].map(i => <i key={i} className="fas fa-star" style={{ fontSize:'22px', color:'#f59e0b' }}></i>)}
             </div>
             <p style={{ fontFamily:'Playfair Display, serif', fontSize:'18px', color:'#1a2e1e', marginTop:'10px', fontStyle:'italic' }}>
               "4.9 out of 5 — based on 3,200+ verified reviews"
@@ -627,16 +655,14 @@ const Home = () => {
         </div>
       </RevealSection>
 
-      {/* ═══════════════════════════════════
-          CTA BANNER
-          ═══════════════════════════════════ */}
+      {/* CTA BANNER */}
       <section style={{ padding:'clamp(32px,5vw,64px) clamp(16px,4vw,48px)', background:'linear-gradient(135deg, #2d5a3d, #4a7c59)', color:'#fff', textAlign:'center', position:'relative', overflow:'hidden' }}>
         <div style={{ position:'absolute', inset:0, backgroundImage:'url("https://images.unsplash.com/photo-1581595220892-b0739db3ba8c?w=1200&auto=format&fit=crop&q=50")', backgroundSize:'cover', backgroundPosition:'center', opacity:0.08 }} />
         <div style={{ position:'relative', zIndex:1 }}>
           <h2 style={{ fontFamily:'Playfair Display, serif', fontSize:'clamp(24px,4vw,38px)', marginBottom:'16px' }}>Ready to Book Your Appointment?</h2>
           <p style={{ opacity:.85, fontSize:'16px', maxWidth:'500px', margin:'0 auto 32px' }}>Join thousands of patients who trust Genx Nursing Home for their healthcare needs.</p>
           <div style={{ display:'flex', gap:'16px', justifyContent:'center', flexWrap:'wrap' }}>
-            <button className="hero-cta-btn" onClick={() => navigate('/doctors')}>Find a Doctor →</button>
+            <button className="hero-cta-btn" onClick={() => navigate('/doctors')}>Find a Doctor <i className="fas fa-arrow-right" style={{marginLeft:'6px'}}></i></button>
             <button className="hero-outline-btn" onClick={() => navigate('/contact')}>Contact Us</button>
           </div>
         </div>

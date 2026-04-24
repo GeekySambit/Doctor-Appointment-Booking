@@ -149,7 +149,9 @@ const Navbar = () => {
         {navLinks.map((link) => (
           <button key={link.label} className={`mobile-link${isActive(link.path) ? ' active' : ''}`} onClick={() => navGo(link.path)}>{link.label}</button>
         ))}
-        <button className="mobile-book" onClick={() => navGo('/doctors')}>📅 Book Appointment</button>
+        <button className="mobile-book" onClick={() => navGo('/doctors')}>
+          <i className="fas fa-calendar-check" style={{marginRight:'8px'}}></i>Book Appointment
+        </button>
         {user ? (
           <>
             <button className="mobile-link" onClick={() => navGo('/my-profile')} style={{ display:'flex', alignItems:'center', gap:'10px' }}>
